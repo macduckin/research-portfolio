@@ -158,3 +158,28 @@ button[data-delete] { border-color: transparent; color: var(--muted); }
 .formatted-text { white-space: pre-wrap; tab-size: 4; overflow-wrap: anywhere; }
 .formatted-text :is(ul, ol) { padding-inline-start: 1.65rem; }
 .formatted-text p + p { margin-top: .65em; }
+
+.published-response { margin-block: .5rem; }
+.published-response > .response-text:not([hidden]) { margin-bottom: .85rem; }
+.shared-field-actions { margin-bottom: .8rem; }
+.publish-draft { background: var(--accent); color: var(--surface); }
+.shared-status:empty { display: none; }
+.shared-status:not(:empty) { color: var(--accent); margin-block: .55rem; }
+.shared-label { display: grid; gap: .35rem; margin-block: .5rem; }
+.shared-label :is(input, textarea) {
+  width: 100%;
+  padding: .65rem .75rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--field-line);
+  border-radius: .2rem;
+  font: inherit;
+}
+.shared-label textarea { min-height: 6rem; resize: vertical; }
+.shared-tools > * + * { margin-top: 1rem; }
+.reply-list { list-style: none; padding-left: 0; }
+.reply-list > li { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.reply-list time { color: var(--muted); font-size: .875rem; margin-left: .75rem; }
+.reply-list p { margin-top: .3rem; }
+.invite-manager { padding: .85rem; border: 1px solid var(--line); }
+.invite-manager > summary { cursor: pointer; }
