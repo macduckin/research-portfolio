@@ -275,7 +275,16 @@ main > .shared-replies { display: none !important; }
 }
 @keyframes timeline-trace { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 
+main .response-editor > :is(input, textarea, .rich-input):focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 .2rem rgb(37 77 62 / .11);
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  main .response-editor > :is(input, textarea, .rich-input) {
+    transition: border-color .3s ease, box-shadow .3s ease;
+  }
+
   .hero h1 > span, .page-heading h1 {
     animation: heading-rise .95s cubic-bezier(.21, .7, .27, 1) backwards;
   }
@@ -283,7 +292,8 @@ main > .shared-replies { display: none !important; }
 
   @supports (animation-timeline: view()) and (animation-range: entry 0% entry 75%) {
     .project-metadata, .question > h2, .stages > h2, .stage-list > li,
-    .timeline > li, .writing-section > h2 {
+    .timeline > li, .writing-section > h2,
+    main .response-editor:not(.timeline *) {
       animation-name: scroll-reveal;
       animation-duration: auto;
       animation-timing-function: cubic-bezier(.21, .65, .34, 1);
@@ -299,7 +309,8 @@ main > .shared-replies { display: none !important; }
       animation-timeline: view();
       animation-range: entry 8% exit 30%;
     }
-    .stage-list > li:focus-within, .timeline > li:focus-within, .writing-section:target > h2 {
+    .stage-list > li:focus-within, .timeline > li:focus-within, .writing-section:target > h2,
+    main .response-editor:focus-within {
       animation: none;
     }
   }
