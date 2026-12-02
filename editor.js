@@ -297,14 +297,12 @@ function manageInvitationToken() {
 async function connectPortfolio() {
   let token = manageInvitationToken();
   let viewer = null;
-  const section = element('section', null, 'writing-section shared-replies');
-  const heading = element('h2', 'Responses');
   const status = element('p', null, 'shared-status');
   status.setAttribute('role', 'status');
   const tools = element('div', null, 'shared-tools');
-  const list = element('ul', null, 'reply-list');
-  section.append(heading, status, tools, list);
-  document.querySelector('main').append(section);
+  const settings = element('div', null, 'shell');
+  settings.append(status, tools);
+  document.querySelector('.site-header').append(settings);
 
   async function api(route, data) {
     const headers = {};
@@ -391,72 +389,23 @@ async function connectPortfolio() {
     });
   }
 
-  function textField(label, multiline, limit) {
+  function textField(label, limit) {
     const wrapper = element('label', label, 'shared-label');
-    const input = element(multiline ? 'textarea' : 'input');
+    const input = element('input');
     input.required = true;
     input.maxLength = limit;
     wrapper.append(input);
     return {wrapper, input};
   }
 
-  function replyForm(reply = null) {
-    const form = element('form', null, 'reply-form');
-    const {wrapper, input} = textField(reply ? 'Edit your response' : 'Leave a response', true, 5000);
-    if (reply) input.value = reply.body;
-    const submit = element('button', reply ? 'Save response' : 'Post response');
-    submit.type = 'submit';
-    form.append(wrapper, submit);
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      return perform(submit, async () => {
-        const body = input.value.trim();
-        if (!body) throw Error('Enter a response first.');
-        await api(reply ? '/api/reply/edit' : '/api/reply', reply ? {id: reply.id, body} : {page: pageName, body});
-        if (!reply) input.value = '';
-        await refresh();
-        status.textContent = 'Response published.';
-      })();
-    });
-    return form;
-  }
-
-  function showReply(reply) {
-    const item = element('li');
-    const label = element('strong', reply.author_name);
-    const time = element('time', new Date(reply.created).toLocaleDateString());
-    time.dateTime = reply.created;
-    const content = element('p', reply.body, 'response-text');
-    item.append(label, time, content);
-    if (reply.editable) {
-      const controls = element('div', null, 'response-actions');
-      controls.append(
-        action('Edit response', () => {
-          const editor = replyForm(reply);
-          controls.replaceWith(editor);
-          editor.querySelector('textarea').focus();
-        }),
-        action('Delete response', (event) => {
-          if (!window.confirm('Delete this response from the public site?')) return;
-          return perform(event.currentTarget, async () => {
-            await api('/api/reply/remove', {id: reply.id});
-            await refresh();
-          })();
-        }),
-      );
-      item.append(controls);
-    }
-    return item;
-  }
-
   async function addInvitationManager() {
     const details = element('details', null, 'invite-manager');
     details.append(element('summary', 'Manage editor invitations'));
     const form = element('form');
-    const label = textField('Editor name', false, 60);
+    const label = textField('Editor name', 60);
     const submit = element('button', 'Create invitation');
     submit.type = 'submit';
-    const resultLabel = textField('Private editor link', false, 1000);
+    const resultLabel = textField('Private editor link', 1000);
     resultLabel.input.readOnly = true;
     resultLabel.wrapper.hidden = true;
     resultLabel.input.addEventListener('focus', () => resultLabel.input.select());
@@ -502,20 +451,20 @@ async function connectPortfolio() {
     viewer = state.viewer;
     const fields = new Map(state.fields.map((field) => [field.id, field]));
     for (const [id, render] of fieldViews) render(fields.get(id));
-    list.replaceChildren(...state.replies.map(showReply));
-    list.hidden = !state.replies.length;
     const mode = viewer?.owner ? 'owner' : viewer ? 'editor' : 'public';
     if (modeShown === mode) return;
     modeShown = mode;
     tools.replaceChildren();
     if (viewer) {
-      tools.append(replyForm());
-      if (viewer.owner) await addInvitationManager();
       tools.append(action('Exit editing', () => {
         try { localStorage.removeItem(invitationStorageKey); } catch {}
         token = null;
         refresh().catch((error) => { status.textContent = error.message; });
       }));
+      if (viewer.owner) {
+        try { await addInvitationManager(); }
+        catch (error) { status.textContent = error.message; }
+      }
     } else if (token) {
       status.textContent = 'This editing invitation is invalid or was revoked.';
     }
