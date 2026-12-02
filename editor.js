@@ -518,8 +518,6 @@ async function connectPortfolio() {
       }));
     } else if (token) {
       status.textContent = 'This editing invitation is invalid or was revoked.';
-    } else {
-      tools.append(element('p', 'Invited editors can leave responses.'));
     }
   }
 
